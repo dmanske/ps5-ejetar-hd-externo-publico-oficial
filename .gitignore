@@ -1,0 +1,4 @@
+build/
+*.elf
+.env
+.DS_Store
