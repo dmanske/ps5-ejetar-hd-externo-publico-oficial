@@ -46,11 +46,29 @@ Você precisa de um PS5 desbloqueado com elfldr (porta 9021) e kstuff. Testamos 
 
 O payload religa o ShadowMount+ a partir de `/data/pldmgr/payloads/repo/shadowmountplus@<versão>/`. Se o seu ShadowMount+ estiver em outro lugar, o HD ejeta do mesmo jeito, e a notificação pede para você abrir o ShadowMount+ à mão. Se ele não estiver rodando, o payload pula essa etapa.
 
+## Depois de ejetar, tire o cabo
+
+Quando aparecer "Pode tirar o HD externo", tire o cabo na hora. Não deixe o HD ligado depois de ejetar.
+
+Por quê: em 12/12/2026 o HD ficou ligado no cabo depois de ejetar. Cerca de 35 minutos depois, outro programa reiniciou a tela inicial do PS5, e a tela ficou preta. O sistema tentava abrir a tela inicial de novo, sem parar, e falhava ao montar o HD. O registro do núcleo mostrava isto, repetido mais de 100 vezes:
+
+```
+Mount failed. fstype=nullfs, target=/mnt/usb0, fspath=/mnt/sandbox/NPXS40087_024/usb0, error=0x8002000b
+[SceShellCore] RESTART Shell UI
+```
+
+A causa: o payload desmonta o HD pelo núcleo, e o sistema da tela inicial (SceShellCore) não fica sabendo. Ele continua achando que o HD está lá e tenta montá-lo de novo a cada reinício da tela.
+
+Se a tela ficar preta:
+
+1. Religar o cabo não resolve. O aviso de conexão nem chega à tela.
+2. Reinicie o PS5: segure o botão de ligar até ouvir o bipe. É seguro. O problema está só na memória do console, não no HD nem nos jogos.
+
 ## Mensagens na TV
 
 | Mensagem | O que fazer |
 | --- | --- |
-| Pode tirar o HD externo | Pode puxar o cabo. |
+| Pode tirar o HD externo (detalhe: "Tire o cabo agora. Nao deixe o HD ligado depois de ejetar.") | Tire o cabo na hora. Não deixe o HD ligado depois de ejetar. |
 | HD externo em uso por <jogo> | Feche esse jogo e tente de novo. O HD continua montado. |
 | HD externo em uso (/mnt/usb1) | Outro programa tem arquivo aberto, como uma cópia por FTP. O HD continua montado. |
 | Nao achei o HD externo | Nenhuma partição USB montada. Não tire nada. |
@@ -75,6 +93,8 @@ Em Mac Intel, o Homebrew pode não ter LLVM pronto e começar a compilar do zero
 ## English summary
 
 Payload for a jailbroken PS5 that unmounts an exFAT USB drive with one tap. If a game is using the drive, it stops and names the game. Otherwise it closes the system's own nullfs view (`NPXS40091`), pauses ShadowMount+ (on FW 13.60 it keeps `/mnt/usb1` busy while running; we found this by stopping payloads one at a time), unmounts with `unmount(path, 0)` without `MNT_FORCE`, relaunches ShadowMount+ through elfldr (port 9021) and shows a toast. Keep it in Payload Manager, out of autoload.
+
+Unplug the drive right after the "Pode tirar o HD externo" toast. The kernel-level unmount does not tell SceShellCore, which keeps trying to mount the drive. On 12/12/2026, with the drive left plugged in, a Shell UI restart ~35 min later looped (`Mount failed. fstype=nullfs ... error=0x8002000b`, `RESTART Shell UI` 100+ times) and left a black screen. Replugging did not help; only a console reboot (hold power until the beep) did. It is safe: the problem is in memory only.
 
 ## Licença
 

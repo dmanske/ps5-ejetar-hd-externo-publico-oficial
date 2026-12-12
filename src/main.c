@@ -291,7 +291,7 @@ int main(void) {
   sync();
   qsort(alvos, (size_t)na, sizeof alvos[0], por_tamanho_desc);
   int feitos = 0, ret = 0;
-  char titulo[256] = "Pode tirar o HD externo", detalhe[256] = "HD externo desmontado com seguranca.";
+  char titulo[256] = "Pode tirar o HD externo", detalhe[256] = "Tire o cabo agora. Nao deixe o HD ligado depois de ejetar.";
   for (int a = 0; a < na; a++) {
     if (unmount(alvos[a].ponto, 0) == 0) {  /* 0 = sem MNT_FORCE, nunca forçar */
       registrar("desmontado: %s", alvos[a].ponto);
